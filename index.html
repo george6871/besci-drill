@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BeSci Practice Hub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --fg: var(--tg-theme-text-color, #18181b);
+    --muted: var(--tg-theme-hint-color, #71717a);
+    --acc: var(--tg-theme-button-color, #2563eb);
+    --acc-text: var(--tg-theme-button-text-color, #ffffff);
+    --surface: var(--tg-theme-secondary-bg-color, #f4f4f5);
+    --bd: rgba(128, 128, 128, 0.22);
+    --green: #16a34a;
+    --amber: #d97706;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 14px 28px 14px;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.5;
+    font-size: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--bd);
+    margin-bottom: 12px;
+  }
+  .top-bar h1 { font-size: 17px; font-weight: 700; margin: 0; }
+  .badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--bd);
+    background: var(--surface);
+  }
+
+  .val-strip {
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .val-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .prog-track {
+    width: 100%;
+    height: 7px;
+    background: var(--bd);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--acc);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .small { font-size: 12px; color: var(--muted); }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    appearance: none;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    min-height: 38px;
+  }
+  .tab.active {
+    background: var(--acc);
+    color: var(--acc-text);
+    border-color: var(--acc);
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-bottom: 12px;
+  }
+  .card h2 { font-size: 15px; font-weight: 700; margin: 0 0 6px 0; }
+  .card h3 { font-size: 13px; font-weight: 700; margin: 12px 0 6px 0; }
+  .card p { margin: 0 0 8px 0; }
+
+  .timer-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 11px;
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 9px;
+    margin: 10px 0;
+  }
+  .timer-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+    font-weight: 700;
+    min-width: 62px;
+  }
+  .btn {
+    appearance: none;
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 38px;
+  }
+  .btn.primary {
+    background: var(--acc);
+    color: var(--acc-text);
+    border-color: var(--acc);
+  }
+  .btn.good { border-color: #16a34a66; color: var(--green); }
+  .btn.mid { border-color: #d9770666; color: var(--amber); }
+  .btn.bad { border-color: #dc262666; color: var(--red); }
+
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 10px;
+    border-radius: 9px;
+    border: 1px solid var(--bd);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--acc); }
+
+  .rubric { display: grid; gap: 7px; margin: 8px 0 10px 0; }
+  .rubric label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 8px 9px;
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+  }
+  .rubric input { margin-top: 2px; width: 18px; height: 18px; flex-shrink: 0; }
+
+  .hint-box {
+    display: none;
+    margin-top: 9px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-left: 3px solid var(--acc);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .hint-box.show { display: block; }
+
+  .drill-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 9px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .drill-list-item.current { border-color: var(--acc); }
+
+  .box-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .b0 { border: 1px solid var(--bd); color: var(--muted); }
+  .b1 { background: #dc262618; color: var(--red); border: 1px solid #dc262644; }
+  .b2 { background: #d9770618; color: var(--amber); border: 1px solid #d9770644; }
+  .b3 { background: #16a34a18; color: var(--green); border: 1px solid #16a34a44; }
+
+  .row-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .toast { display: block; font-size: 12.5px; color: var(--green); font-weight: 600; margin-top: 6px; min-height: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <h1>BeSci Practice Hub</h1>
+    <span class="badge" id="streakBadge">0 / 15 done</span>
+  </div>
+
+  <div class="val-strip">
+    <div class="val-row">
+      <strong>7-Day Rule (by Sun 13 Dec): <span id="wk1Count">0</span> / 5 drills</strong>
+      <span class="small" id="valStatus">Kill switch: &lt;3 by 13 Dec → switch to bare chat pings</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-view="today">Today's Drill</button>
+    <button class="tab" data-view="schedule">3-Week Plan</button>
+    <button class="tab" data-view="leitner">Leitner Review</button>
+    <button class="tab" data-view="sync">Log &amp; Backup</button>
+  </div>
+
+  <!-- TODAY -->
+  <div class="view active" id="view-today">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <span class="small" id="drillMeta"></span>
+        <span class="box-tag b0" id="drillBoxTag">Not started</span>
+      </div>
+      <h2 id="drillTitle"></h2>
+      <p id="drillPrompt"></p>
+      <p class="small" id="drillSource"></p>
+
+      <div class="timer-box">
+        <span class="timer-display" id="timerDisplay">10:00</span>
+        <button class="btn" onclick="setTimer(300)">5m</button>
+        <button class="btn" onclick="setTimer(600)">10m</button>
+        <button class="btn primary" id="timerToggle" onclick="toggleTimer()">Start</button>
+        <button class="btn" onclick="resetTimer()">Reset</button>
+      </div>
+
+      <textarea id="answerInput" placeholder="Write 4–6 crisp bullets (or tap the iPhone mic to dictate). No essays — force a clear 'so what'."></textarea>
+
+      <h3>4-Point Consultant Pass/Fail Check</h3>
+      <div class="rubric">
+        <label><input type="checkbox" class="r-check" data-idx="0"> <span><strong>1. Single target behaviour:</strong> Named who does what, where, and when (not a vague marketing goal).</span></label>
+        <label><input type="checkbox" class="r-check" data-idx="1"> <span><strong>2. Diagnosis ≠ Intervention:</strong> Separated COM-B / Hook diagnosis from EAST / MINDSPACE levers.</span></label>
+        <label><input type="checkbox" class="r-check" data-idx="2"> <span><strong>3. Concrete hypothesis + DO test:</strong> Client-specific example + how to test against BAU control (MaxDiff / Fast Choice / RCT).</span></label>
+        <label><input type="checkbox" class="r-check" data-idx="3"> <span><strong>4. Crisp "so what" (under 90s):</strong> Plain English, zero filler, easy to defend out loud.</span></label>
+      </div>
+
+      <div class="row-wrap">
+        <button class="btn" onclick="toggleHint()">Show reference answer</button>
+        <button class="btn primary" onclick="copyForCritique()">Copy for critique</button>
+      </div>
+      <span class="toast" id="copyToast"></span>
+      <div class="hint-box" id="hintBox"></div>
+
+      <h3>Log completion &amp; Leitner box</h3>
+      <div class="row-wrap">
+        <button class="btn bad" onclick="rateDrill(1)">Box 1: Shaky (tomorrow)</button>
+        <button class="btn mid" onclick="rateDrill(2)">Box 2: Getting there (3d)</button>
+        <button class="btn good" onclick="rateDrill(3)">Box 3: Solid (7d)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="view" id="view-schedule">
+    <div class="card">
+      <h2>3-Week Fixed-Rail Plan (Mon–Fri, 10 min)</h2>
+      <p class="small">Anchor: morning train or first coffee. Tap any drill to load it.</p>
+      <div id="scheduleList"></div>
+    </div>
+  </div>
+
+  <!-- LEITNER -->
+  <div class="view" id="view-leitner">
+    <div class="card">
+      <h2>Spaced Repetition (Leitner 3-Box)</h2>
+      <p class="small">Only re-drill Box 1 (Shaky) and Box 2 (Getting there). Skip Box 3.</p>
+      <div id="leitnerList"></div>
+    </div>
+  </div>
+
+  <!-- LOG & BACKUP -->
+  <div class="view" id="view-sync">
+    <div class="card">
+      <h2>Progress Log &amp; Backup</h2>
+      <p class="small">Progress saves automatically inside Telegram WebView. Use Export JSON as a portable backup.</p>
+      <div class="row-wrap">
+        <button class="btn primary" onclick="exportProgress()">Copy Progress JSON</button>
+        <button class="btn" onclick="importProgress()">Import JSON</button>
+        <button class="btn bad" onclick="clearAll()">Reset All</button>
+      </div>
+      <textarea id="syncBox" style="margin-top:8px; min-height:70px;" placeholder="Paste exported JSON here before tapping Import..."></textarea>
+      <h3>Completed Drills Log</h3>
+      <div id="logList" class="small">No drills completed yet.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+const DRILLS = [
+  {
+    id: "w1d1", week: 1, day: "Mon 8 Dec", title: "Reframe a vague brief into 1 target behaviour",
+    source: "Archetype: Retail Loyalty App (In-store habit)",
+    prompt: "Client brief: 'Our loyalty app has high awareness, but customers aren't scanning it at checkout in our convenience stores. We need a campaign.' In 5 bullets: (1) rewrite into one crisp working brief question, (2) name the 3 core stages (Think / Create / Realise), (3) name 2 concrete in-store frictions to check first.",
+    hint: "Working brief: 'How do we get loyalty members to tap or scan when they check out, using in-store interventions?' Stages: THINK (COM-B + in-store observation) -> CREATE (prioritised prototypes) -> REALISE (live trial in 5–10 test stores for 2 weeks). Concrete frictions: 'Is it obvious small basket items earn points?' and 'Do staff rush checkout so asking to scan feels awkward?'"
+  },
+  {
+    id: "w1d2", week: 1, day: "Tue 9 Dec", title: "Diagnosis vs. Change (never mix COM-B & EAST)",
+    source: "Archetype: Price-Comparison Savings Club",
+    prompt: "A price-comparison platform wants more insurance renewal customers to join its savings club. Split your answer cleanly into: (1) COM-B diagnosis (1 barrier each for Capability, Opportunity, Motivation), and (2) 3 concrete message lines mapped to EAST or MINDSPACE levers.",
+    hint: "Diagnosis (COM-B): Capability = unclear how the club pays back; Opportunity = renewal feels like an isolated chore; Motivation = 'saving' feels stingy/low-status. Change levers: Status ('Saving just got savvy, not stingy'), Loss aversion ('Want to overpay by £100? Didn't think so'), Sense of control ('Game the system')."
+  },
+  {
+    id: "w1d3", week: 1, day: "Wed 10 Dec", title: "Lock your 3 honest evidence stories (90s each)",
+    source: "Personal Evidence Bank (3 stories)",
+    prompt: "Write 3 tight 4-line stories (Situation -> Diagnosis -> Intervention -> Result + Honest caveat): (1) your strongest formal COM-B diagnosis project, (2) 1 real commercial conversion/creative test framed honestly as DO-evidence discipline (no fake academic jargon), (3) a trust/journey project delivered inside a team.",
+    hint: "Keep it completely honest so a senior interviewer cannot trip you up: state clearly what you authored yourself vs where a senior lead owned the architecture, and frame past growth testing honestly as hypothesis-driven DO-evidence discipline."
+  },
+  {
+    id: "w1d4", week: 1, day: "Thu 11 Dec", title: "SAY vs. DO evidence — pick the right test",
+    source: "Archetype: Indulgent Brand Sustainability Claims",
+    prompt: "A consumer drinks brand wants to test 15 sustainability claims. Shoppers say they care about the planet, but buy on indulgence. Which test method do you recommend (Explicit MaxDiff, Implicit Fast Choice, or Live Field Trial), what minimum sample size per cell, and how do you structure the control?",
+    hint: "High Say-Do gap -> combine Explicit MaxDiff (n=500/market to narrow claims) with Implicit Fast Choice (timed reaction speed, min n=100/cell) to catch unconfessed hesitation, then test top 3–5 behavioural variants (e.g., Moral Licensing: 'good for me AND the planet') against a BAU Control in a live test."
+  },
+  {
+    id: "w1d5", week: 1, day: "Fri 12 Dec", title: "Map the live Role Spec (or experience-gap answer)",
+    source: "Role Spec + Experience Gap Reframe",
+    prompt: "If the role spec is live: list the top 5 requirements and tag each Green / Amber / Red with 1 proof point. If not live yet: write a 60-second answer to 'Why apply now when this role asks for 3–6 years of dedicated BeSci experience?'",
+    hint: "Disarming directness: 'I'm not pretending I have 5 years with BeSci in my title. I bring live commercial experimentation from growth marketing plus real COM-B and trust-framework delivery here. I want to test myself against the real bar and get clear feedback on the exact gaps to close next.'"
+  },
+  {
+    id: "w2d1", week: 2, day: "Mon 15 Dec", title: "Mini-case #1 (Part 1): Three Lenses diagnosis",
+    source: "Archetype: Everyday Banking / Card Adoption",
+    prompt: "Brief: Debit card holders withdraw cash on payday instead of tapping their card for daily buys ('cash plus one'). Design a 2-week THINK stage using all Three Lenses (Psychological, Observable, Subconscious) — 1 concrete method per lens.",
+    hint: "Psychological: COM-B barrier audit + lateral-category analogy (how another sector broke a cash/manual habit). Observable: Behavioural Journey Mapping + POS Environmental Audit. Subconscious: Projective Questioning ('why would your neighbour prefer cash?') or Natural Language Analysis on local forums."
+  },
+  {
+    id: "w2d2", week: 2, day: "Tue 16 Dec", title: "Mini-case #1 (Part 2): Prioritise & test",
+    source: "Archetype: Idea Selection Tool + Field RCT",
+    prompt: "Continuing the 'cash plus one' brief: propose 3 concrete behavioural interventions (not generic bias names), explain how you shortlist them using the 3-part Idea Selection Tool, and sketch a 4-week BAU-vs-variants live test.",
+    hint: "Filter via Idea Selection Tool: Behaviour Change Impact × Feasibility × Brand Fit. Test 3 distinct strategies (e.g., Salience at checkout, Endowment framing, Social Norm proof) against a BAU Control measuring actual tap frequency (DO evidence)."
+  },
+  {
+    id: "w2d3", week: 2, day: "Wed 17 Dec", title: "3 hardest interview questions (speak out loud)",
+    source: "Consultant Bar: Commercial & Method Defence",
+    prompt: "Dictate or write punchy 60-second answers to: (1) 'Tell me about a test or idea that failed and what you changed.' (2) 'How do you make sure AI doesn't make your BeSci work generic?' (3) 'How do you sell BeSci to a sceptical CFO who thinks it's just psychology fluff?'",
+    hint: "CFO answer: skip academic jargon; frame around the Persuasion Blind Spot (brands spend heavily on media without testing which message actually changes behaviour) and point to hard commercial DO lifts (retention, signups, basket add-ons) vs control."
+  },
+  {
+    id: "w2d4", week: 2, day: "Thu 18 Dec", title: "Mini-case #2: Cold 10-min diagnosis (SaaS churn)",
+    source: "Archetype: Subscription Retention Without Discounts",
+    prompt: "Brief: A subscription software brand wants to cut cancellation rates without offering discounts. In 10 minutes: target behaviour, 2 psychological barriers at cancellation, 3 non-discount script variants (named principles), and how to measure DO evidence.",
+    hint: "Test 3 distinct behavioural cancellation scripts (e.g., Priming original reason for joining, Authority/loss of progress, Scarcity/endowment) against the BAU control flow, measuring 30-day retained subscriptions rather than survey intent."
+  },
+  {
+    id: "w2d5", week: 2, day: "Fri 19 Dec", title: "Buffer / Box 1 Catch-up (zero guilt)",
+    source: "Clarity & 'So-What' Polish",
+    prompt: "Pick ONE drill currently in Box 1 (Shaky) and redo it in 5 minutes with half the word count. Focus purely on clear simple sentences and putting the strategic 'so what' in line 1.",
+    hint: "If client work is slammed today, skip guilt-free. Protecting your core deliverables is Consultant-level judgement."
+  },
+  {
+    id: "w3d1", week: 3, day: "Mon 22 Dec", title: "Scope & de-risk a 6-week BeSci proposal",
+    source: "Commercial Scoping & Assumptions",
+    prompt: "A client asks for a 6-week persuasion-testing project. List (1) the 3 phases and deliverables, (2) 3 Key Assumptions you must put in writing up front so scope doesn't explode, and (3) what is explicitly out of scope.",
+    hint: "Standard de-risking assumptions: client supplies legal/approved claims list and owns regulatory sign-off; single target audience per campaign; sample sizes and full experimental design finalised at kick-off; production/media execution and 3P panel recruitment priced separately."
+  },
+  {
+    id: "w3d2", week: 3, day: "Tue 23 Dec", title: "Workshop facilitation plan (Consultant level)",
+    source: "Behaviour Change Workshop Architecture",
+    prompt: "You're running a 1-day Behaviour Change Workshop for a retail client. Who must be in the room (beyond marketing), what 3 agenda blocks do you run, and what single concrete output leaves the room?",
+    hint: "Invite cross-functional + frontline staff (POS, CX, store staff who see real friction). Blocks: (1) COM-B barriers alignment, (2) Lateral-category spark session, (3) Generative ideation + mini pitches -> output: 8–10 shortlisted workable prototypes."
+  },
+  {
+    id: "w3d3", week: 3, day: "Wed 24 Dec", title: "Live task prep / 3-slide headline spine",
+    source: "Real Task (or Mock Brief)",
+    prompt: "Draft the 3-slide headline spine for your real application task (or a mock brief): Slide 1 = Reframed behavioural brief + 'so what'; Slide 2 = COM-B diagnosis + 3 concrete hypotheses; Slide 3 = Testing plan for DO evidence.",
+    hint: "Read only the 3 headlines in sequence. If a senior lead cannot grasp your full recommendation from the 3 headlines alone, rewrite them."
+  },
+  {
+    id: "w3d4", week: 3, day: "Thu 25 Dec", title: "Holiday buffer (skip freely)",
+    source: "Rest & Recovery",
+    prompt: "Holiday buffer. Only touch this if you feel like a 3-minute mental recap of Think -> Create -> Realise.",
+    hint: "Rest is part of performance. Skip today."
+  },
+  {
+    id: "w3d5", week: 3, day: "Fri 26 Dec", title: "Pre-interview sharpness check (5 min)",
+    source: "Questions for the Hiring Lead",
+    prompt: "Write down 3 sharp questions for the hiring lead at the end of the interview — questions that show commercial curiosity about how the BeSci team wins sceptical clients and proves ROI.",
+    hint: "Strong angle: 'Many clients get excited by behavioural science talks, then hesitate to fund proper testing — what's the biggest lever you've found for converting curiosity into a funded Think-Create-Realise programme?'"
+  }
+];
+
+const STORAGE_KEY = "besci_tg_hub_v1";
+let state = loadState();
+let currentIdx = findNextDrillIndex();
+let timerSec = 600;
+let timerDefault = 600;
+let timerInt = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { progress: {}, log: [] };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  renderAll();
+}
+
+function findNextDrillIndex() {
+  for (let i = 0; i < DRILLS.length; i++) {
+    const p = state.progress[DRILLS[i].id];
+    if (!p || p.box === 1) return i;
+  }
+  return 0;
+}
+
+function renderAll() {
+  renderStats();
+  renderCurrentDrill();
+  renderSchedule();
+  renderLeitner();
+  renderLog();
+}
+
+function renderStats() {
+  const doneCount = Object.keys(state.progress).length;
+  document.getElementById("streakBadge").textContent = `${doneCount} / ${DRILLS.length} done`;
+
+  const wk1Done = DRILLS.filter(d => d.week === 1 && state.progress[d.id]).length;
+  document.getElementById("wk1Count").textContent = wk1Done;
+  document.getElementById("progFill").style.width = Math.min(100, Math.round((wk1Done / 5) * 100)) + "%";
+
+  const statusEl = document.getElementById("valStatus");
+  if (wk1Done >= 5) {
+    statusEl.textContent = "7-day target hit! Hub validated.";
+    statusEl.style.color = "var(--green)";
+  } else if (wk1Done >= 3) {
+    statusEl.textContent = "Above kill-switch (3+). Keep pushing to 5.";
+    statusEl.style.color = "var(--amber)";
+  } else {
+    statusEl.textContent = "Kill switch: <3 by 13 Dec → switch to bare chat pings";
+    statusEl.style.color = "var(--muted)";
+  }
+}
+
+function boxLabel(box) {
+  if (!box) return { text: "Not started", cls: "b0" };
+  if (box === 1) return { text: "Box 1 · Shaky", cls: "b1" };
+  if (box === 2) return { text: "Box 2 · Getting there", cls: "b2" };
+  return { text: "Box 3 · Solid", cls: "b3" };
+}
+
+function renderCurrentDrill() {
+  const d = DRILLS[currentIdx];
+  const p = state.progress[d.id] || {};
+  document.getElementById("drillMeta").textContent = `Week ${d.week} · ${d.day}`;
+  document.getElementById("drillTitle").textContent = d.title;
+  document.getElementById("drillPrompt").textContent = d.prompt;
+  document.getElementById("drillSource").textContent = d.source;
+
+  const bl = boxLabel(p.box);
+  const tag = document.getElementById("drillBoxTag");
+  tag.textContent = bl.text;
+  tag.className = "box-tag " + bl.cls;
+
+  document.getElementById("answerInput").value = p.answer || "";
+  document.querySelectorAll(".r-check").forEach((cb, i) => { cb.checked = !!(p.rubric && p.rubric[i]); });
+
+  const hintBox = document.getElementById("hintBox");
+  hintBox.textContent = d.hint;
+  hintBox.classList.remove("show");
+}
+
+function renderSchedule() {
+  document.getElementById("scheduleList").innerHTML = DRILLS.map((d, i) => {
+    const p = state.progress[d.id] || {};
+    const bl = boxLabel(p.box);
+    return `<div class="drill-list-item ${i === currentIdx ? 'current' : ''}" onclick="openDrill(${i})">
+      <div>
+        <div class="small">W${d.week} · ${d.day}</div>
+        <strong>${d.title}</strong>
+      </div>
+      <span class="box-tag ${bl.cls}">${bl.text}</span>
+    </div>`;
+  }).join("");
+}
+
+function renderLeitner() {
+  const el = document.getElementById("leitnerList");
+  const sorted = DRILLS.map((d, i) => ({ d, i, box: (state.progress[d.id] || {}).box || 0 }))
+    .filter(x => x.box > 0)
+    .sort((a, b) => a.box - b.box);
+  if (!sorted.length) {
+    el.innerHTML = `<p class="small">Complete your first drill and tap Box 1, 2, or 3 to populate spaced repetition.</p>`;
+    return;
+  }
+  el.innerHTML = sorted.map(x => {
+    const bl = boxLabel(x.box);
+    return `<div class="drill-list-item" onclick="openDrill(${x.i})">
+      <div><strong>${x.d.title}</strong><div class="small">${x.d.day}</div></div>
+      <span class="box-tag ${bl.cls}">${bl.text}</span>
+    </div>`;
+  }).join("");
+}
+
+function renderLog() {
+  const el = document.getElementById("logList");
+  if (!state.log.length) { el.textContent = "No drills completed yet."; return; }
+  el.innerHTML = state.log.slice().reverse().map(item =>
+    `<div style="padding:6px 0; border-bottom:1px solid var(--bd);">
+      <strong>${item.title}</strong> · Box ${item.box} · Rubric ${item.score}/4
+      <div class="small">${item.ts}</div>
+    </div>`
+  ).join("");
+}
+
+function openDrill(idx) {
+  currentIdx = idx;
+  resetTimer();
+  switchView("today");
+  renderCurrentDrill();
+  renderSchedule();
+}
+
+function toggleHint() {
+  document.getElementById("hintBox").classList.toggle("show");
+}
+
+function rateDrill(box) {
+  const d = DRILLS[currentIdx];
+  const answer = document.getElementById("answerInput").value.trim();
+  const rubric = Array.from(document.querySelectorAll(".r-check")).map(c => c.checked);
+  const score = rubric.filter(Boolean).length;
+  state.progress[d.id] = { box, answer, rubric, updated: new Date().toISOString() };
+  state.log.push({ id: d.id, title: d.title, box, score, ts: new Date().toLocaleString() });
+  saveState();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+  showToast(`Saved to Box ${box} (${score}/4 rubric)`);
+}
+
+function copyForCritique() {
+  const d = DRILLS[currentIdx];
+  const ans = document.getElementById("answerInput").value.trim() || "(no answer written yet)";
+  const rubric = Array.from(document.querySelectorAll(".r-check")).map(c => c.checked ? "PASS" : "MISS");
+  const text = `Critique this BeSci drill like a senior BeSci partner (blunt, Consultant bar):\n\nDrill (${d.day}): ${d.title}\nPrompt: ${d.prompt}\n\nMy timed answer:\n${ans}\n\nSelf-check: Target behaviour=${rubric[0]}, Diagnosis!=Change=${rubric[1]}, Hypothesis+DO test=${rubric[2]}, Crisp so-what=${rubric[3]}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("Copied! Close the mini app and paste in chat."));
+  } else {
+    const ta = document.getElementById("syncBox");
+    ta.value = text;
+    switchView("sync");
+    ta.select();
+    showToast("Ready in text box to copy.");
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById("copyToast");
+  t.textContent = msg;
+  setTimeout(() => { t.textContent = ""; }, 3500);
+}
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function setTimer(sec) {
+  clearInterval(timerInt); timerInt = null;
+  timerDefault = sec; timerSec = sec;
+  document.getElementById("timerDisplay").textContent = fmtTime(timerSec);
+  document.getElementById("timerToggle").textContent = "Start";
+}
+function toggleTimer() {
+  if (timerInt) {
+    clearInterval(timerInt); timerInt = null;
+    document.getElementById("timerToggle").textContent = "Resume";
+    return;
+  }
+  document.getElementById("timerToggle").textContent = "Pause";
+  timerInt = setInterval(() => {
+    timerSec--;
+    document.getElementById("timerDisplay").textContent = fmtTime(Math.max(0, timerSec));
+    if (timerSec <= 0) {
+      clearInterval(timerInt); timerInt = null;
+      document.getElementById("timerToggle").textContent = "Done!";
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+    }
+  }, 1000);
+}
+function resetTimer() { setTimer(timerDefault); }
+
+function exportProgress() {
+  const str = JSON.stringify(state);
+  document.getElementById("syncBox").value = str;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(str);
+  showToast("Progress JSON copied.");
+}
+function importProgress() {
+  try {
+    const parsed = JSON.parse(document.getElementById("syncBox").value);
+    if (parsed && parsed.progress) {
+      state = parsed;
+      saveState();
+      showToast("Progress imported.");
+    }
+  } catch (e) { showToast("Invalid JSON."); }
+}
+function clearAll() {
+  if (confirm("Reset all drill progress?")) {
+    state = { progress: {}, log: [] };
+    saveState();
+  }
+}
+
+function switchView(name) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view)));
+
+renderAll();
+</script>
+</body>
+</html>
