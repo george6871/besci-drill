@@ -21,7 +21,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    padding: 12px 14px 28px 14px;
+    padding: 12px 14px 32px 14px;
     background: var(--bg);
     color: var(--fg);
     line-height: 1.5;
@@ -95,8 +95,8 @@
     color: var(--muted);
     border: 1px solid var(--bd);
     border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 8px 11px;
+    font-size: 12.5px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -120,6 +120,40 @@
   .card h2 { font-size: 15px; font-weight: 700; margin: 0 0 6px 0; }
   .card h3 { font-size: 13px; font-weight: 700; margin: 12px 0 6px 0; }
   .card p { margin: 0 0 8px 0; }
+  .card ul { margin: 4px 0 6px 18px; padding: 0; }
+  .card li { margin-bottom: 5px; font-size: 13px; }
+
+  /* Primer box */
+  .primer-wrap {
+    margin: 10px 0;
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .primer-toggle {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--fg);
+    border: none;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .primer-body {
+    display: none;
+    padding: 0 12px 11px 12px;
+    border-top: 1px solid var(--bd);
+    font-size: 13px;
+  }
+  .primer-body.open { display: block; padding-top: 9px; }
+  .primer-body ul { margin: 5px 0 0 17px; padding: 0; }
+  .primer-body li { margin-bottom: 4px; }
 
   .timer-box {
     display: flex;
@@ -226,6 +260,35 @@
   .b2 { background: #d9770618; color: var(--amber); border: 1px solid #d9770644; }
   .b3 { background: #16a34a18; color: var(--green); border: 1px solid #16a34a44; }
 
+  .cs-grid { display: grid; gap: 8px; margin-top: 6px; }
+  .cs-box {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .cs-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--acc);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .cs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 6px;
+  }
+  .cs-table th, .cs-table td {
+    text-align: left;
+    padding: 6px 6px;
+    border-bottom: 1px solid var(--bd);
+    vertical-align: top;
+  }
+  .cs-table th { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .cs-table tr:last-child td { border-bottom: none; }
+
   .row-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
   .toast { display: block; font-size: 12.5px; color: var(--green); font-weight: 600; margin-top: 6px; min-height: 18px; }
 </style>
@@ -247,8 +310,9 @@
 
   <div class="tabs">
     <button class="tab active" data-view="today">Today's Drill</button>
+    <button class="tab" data-view="cheat">Cheat Sheet</button>
     <button class="tab" data-view="schedule">3-Week Plan</button>
-    <button class="tab" data-view="leitner">Leitner Review</button>
+    <button class="tab" data-view="leitner">Leitner</button>
     <button class="tab" data-view="sync">Log &amp; Backup</button>
   </div>
 
@@ -260,8 +324,19 @@
         <span class="box-tag b0" id="drillBoxTag">Not started</span>
       </div>
       <h2 id="drillTitle"></h2>
+      <p class="small" id="drillSource" style="margin-bottom:8px;"></p>
+
+      <!-- 2-MIN LESSON PRIMER -->
+      <div class="primer-wrap">
+        <button class="primer-toggle" onclick="togglePrimer()">
+          <span>Learn first (2-min primer for this drill)</span>
+          <span id="primerArrow">▼</span>
+        </button>
+        <div class="primer-body open" id="primerBody"></div>
+      </div>
+
+      <h3 style="margin-top:10px;">Your 10-minute task</h3>
       <p id="drillPrompt"></p>
-      <p class="small" id="drillSource"></p>
 
       <div class="timer-box">
         <span class="timer-display" id="timerDisplay">10:00</span>
@@ -284,6 +359,7 @@
       <div class="row-wrap">
         <button class="btn" onclick="toggleHint()">Show reference answer</button>
         <button class="btn primary" onclick="copyForCritique()">Copy for critique</button>
+        <button class="btn" onclick="switchView('cheat')">Open Cheat Sheet</button>
       </div>
       <span class="toast" id="copyToast"></span>
       <div class="hint-box" id="hintBox"></div>
@@ -293,6 +369,93 @@
         <button class="btn bad" onclick="rateDrill(1)">Box 1: Shaky (tomorrow)</button>
         <button class="btn mid" onclick="rateDrill(2)">Box 2: Getting there (3d)</button>
         <button class="btn good" onclick="rateDrill(3)">Box 3: Solid (7d)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEAT SHEET -->
+  <div class="view" id="view-cheat">
+    <div class="card">
+      <h2>1. The 3-Stage Spine (memorise this)</h2>
+      <div class="cs-grid">
+        <div class="cs-box">
+          <div class="cs-label">Stage 1 · THINK (Insight &amp; Diagnosis)</div>
+          Reframe the vague business ask into ONE target behaviour (who does what, where, when). Diagnose why it isn't happening using COM-B + the 3 Lenses.
+        </div>
+        <div class="cs-box">
+          <div class="cs-label">Stage 2 · CREATE (Interventions)</div>
+          Pick levers (EAST / MINDSPACE / Cialdini) that directly attack the diagnosed barriers. Pull lateral-category analogies. Shortlist via <strong>Impact × Feasibility × Brand Fit</strong>.
+        </div>
+        <div class="cs-box">
+          <div class="cs-label">Stage 3 · REALISE (Testing &amp; Measurement)</div>
+          Don't trust opinions ("Persuasion Blind Spot"). Test 3–5 behavioural variants against a <strong>BAU Control</strong> to get real <strong>DO evidence</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. The Three Lenses (why surveys alone fail)</h2>
+      <ul>
+        <li><strong>Psychological (how humans work):</strong> COM-B diagnosis, Behavioural Principles, Lateral-Category Analysis (how another industry beat the exact same barrier).</li>
+        <li><strong>Observable (what people actually do):</strong> Behavioural Journey Mapping, In-store / POS Environmental Audits, UX/Asset Audits, Video Diaries.</li>
+        <li><strong>Subconscious (what they won't admit):</strong> Implicit Fast Choice (reaction speed), Natural Language Analysis (Reddit/TikTok/reviews), Projective Questioning ("what would your friend do?").</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Diagnosis Models ≠ Change Models</h2>
+      <div class="cs-grid">
+        <div class="cs-box">
+          <div class="cs-label">To DIAGNOSE ("Why isn't it happening?")</div>
+          <strong>COM-B</strong> is the primary workhorse:<br>
+          • <strong>Capability:</strong> Do they know how? Can they physically do it?<br>
+          • <strong>Opportunity:</strong> Do they have access/time? Is it socially acceptable?<br>
+          • <strong>Motivation:</strong> What's their gut reaction? Do they believe they should?<br>
+          <em>Also:</em> Hook Model / B=MAT (Fogg) for habits; Stages of Change for long journeys.
+        </div>
+        <div class="cs-box">
+          <div class="cs-label">To CHANGE ("What lever do we pull?")</div>
+          • <strong>EAST:</strong> Easy, Attractive, Social, Timely.<br>
+          • <strong>MINDSPACE:</strong> Messenger, Incentives, Norms, Defaults, Salience, Priming, Affect, Commitments, Ego.<br>
+          • <strong>Cialdini:</strong> Reciprocity, Scarcity, Authority, Consistency, Liking, Consensus.<br>
+          • <strong>SCARF:</strong> Status, Certainty, Autonomy, Relatedness, Fairness.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. SAY vs. DO Validation Menu</h2>
+      <table class="cs-table">
+        <thead>
+          <tr><th>Method</th><th>Measures</th><th>Spec</th><th>Use when</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Explicit (MaxDiff)</strong></td><td>Forced trade-offs ("asking the mind")</td><td>n=500 / market</td><td>Narrowing 15–20 messages to top 3–5</td></tr>
+          <tr><td><strong>Implicit (Fast Choice)</strong></td><td>Timed reaction speed ("asking the body")</td><td>min n=100 / cell</td><td>High Say-Do gap (sustainability, health, money)</td></tr>
+          <tr><td><strong>Projective Qual / NLA</strong></td><td>Unprompted language &amp; social taboo</td><td>n=20–72 or social</td><td>Early THINK stage when real barrier is unknown</td></tr>
+          <tr><td><strong>Live Field Trial / RCT</strong></td><td>Real behaviour (sales, taps, retention)</td><td>BAU vs 3–5 variants</td><td>Proving commercial ROI before rollout</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>5. Top 12 High-Frequency Principles</h2>
+      <ul>
+        <li><strong>Loss Aversion:</strong> Losses hurt ~2x more than equal gains ("Don't overpay by £100" beats "Save £100").</li>
+        <li><strong>Anchoring:</strong> First number sets the reference point for every price/quantity choice after it.</li>
+        <li><strong>Social Norms / Proof:</strong> People copy what similar peers do ("Most commuters on this route...").</li>
+        <li><strong>Salience:</strong> Attention goes to what stands out at the exact moment of choice, not buried in an app.</li>
+        <li><strong>Defaults:</strong> Pre-selected options win because switching takes effort.</li>
+        <li><strong>Framing:</strong> Same fact lands differently by angle ("90% fat-free" vs "10% fat").</li>
+        <li><strong>Priming:</strong> Reminding someone of their original reason for buying shifts their next choice.</li>
+        <li><strong>Endowment Effect:</strong> People value what already feels "theirs" ("Your £10 reward is waiting").</li>
+        <li><strong>Peak-End Rule:</strong> People judge an experience by its emotional peak and its final moment.</li>
+        <li><strong>Moral Licensing:</strong> Pairing indulgence with a small virtuous cue removes guilt ("good for me AND the planet").</li>
+        <li><strong>Operational Transparency:</strong> Showing the work behind a service increases perceived value and trust.</li>
+        <li><strong>Implementation Intentions:</strong> Binding a behaviour to a concrete If-Then cue ("When I sit on the train, I tap Start").</li>
+      </ul>
+      <div class="row-wrap">
+        <button class="btn primary" onclick="switchView('today')">Back to Today's Drill</button>
       </div>
     </div>
   </div>
@@ -343,90 +506,105 @@ const DRILLS = [
   {
     id: "w1d1", week: 1, day: "Mon 8 Dec", title: "Reframe a vague brief into 1 target behaviour",
     source: "Archetype: Retail Loyalty App (In-store habit)",
+    primer: "<strong>Core rule:</strong> Clients hand you vague marketing goals ('increase awareness', 'drive engagement'). A BeSci Consultant NEVER starts brainstorming until they rewrite the brief into ONE concrete, observable behaviour: <em>WHO does WHAT, WHERE, and WHEN</em>.<ul><li><strong>3-Stage Spine:</strong> THINK (Diagnose barriers) → CREATE (Design interventions) → REALISE (Test against BAU control).</li><li><strong>Friction check:</strong> Look at the physical/social moment of action (e.g., checkout queue speed, visual cues, staff behaviour) before blaming 'lack of motivation'.</li></ul>",
     prompt: "Client brief: 'Our loyalty app has high awareness, but customers aren't scanning it at checkout in our convenience stores. We need a campaign.' In 5 bullets: (1) rewrite into one crisp working brief question, (2) name the 3 core stages (Think / Create / Realise), (3) name 2 concrete in-store frictions to check first.",
     hint: "Working brief: 'How do we get loyalty members to tap or scan when they check out, using in-store interventions?' Stages: THINK (COM-B + in-store observation) -> CREATE (prioritised prototypes) -> REALISE (live trial in 5–10 test stores for 2 weeks). Concrete frictions: 'Is it obvious small basket items earn points?' and 'Do staff rush checkout so asking to scan feels awkward?'"
   },
   {
     id: "w1d2", week: 1, day: "Tue 9 Dec", title: "Diagnosis vs. Change (never mix COM-B & EAST)",
     source: "Archetype: Price-Comparison Savings Club",
+    primer: "<strong>Core rule:</strong> Junior analysts throw bias buzzwords at a brief. Consultants strictly separate <em>Diagnosing</em> from <em>Changing</em>:<ul><li><strong>Diagnose with COM-B:</strong> <em>Capability</em> (do they know how?), <em>Opportunity</em> (does their environment/social norm support it?), <em>Motivation</em> (gut feeling / identity — does it feel rewarding or embarrassing?).</li><li><strong>Change with EAST / MINDSPACE:</strong> Pick specific levers (Status/Ego, Loss Aversion, Sense of Control, Defaults) that directly attack the barrier you diagnosed.</li></ul>",
     prompt: "A price-comparison platform wants more insurance renewal customers to join its savings club. Split your answer cleanly into: (1) COM-B diagnosis (1 barrier each for Capability, Opportunity, Motivation), and (2) 3 concrete message lines mapped to EAST or MINDSPACE levers.",
     hint: "Diagnosis (COM-B): Capability = unclear how the club pays back; Opportunity = renewal feels like an isolated chore; Motivation = 'saving' feels stingy/low-status. Change levers: Status ('Saving just got savvy, not stingy'), Loss aversion ('Want to overpay by £100? Didn't think so'), Sense of control ('Game the system')."
   },
   {
     id: "w1d3", week: 1, day: "Wed 10 Dec", title: "Lock your 3 honest evidence stories (90s each)",
     source: "Personal Evidence Bank (3 stories)",
+    primer: "<strong>Core rule:</strong> Never overclaim or dress up non-BeSci work as academic psychology — senior interviewers will spot it in 60 seconds.<ul><li><strong>4-line structure:</strong> Situation → Behavioural Diagnosis (framework) → Intervention → Result + honest caveat of your exact role.</li><li><strong>Commercial edge:</strong> Live growth/conversion testing counts as real <em>DO-evidence discipline</em> (testing hypotheses on real behaviour vs opinions) as long as you frame it plainly.</li></ul>",
     prompt: "Write 3 tight 4-line stories (Situation -> Diagnosis -> Intervention -> Result + Honest caveat): (1) your strongest formal COM-B diagnosis project, (2) 1 real commercial conversion/creative test framed honestly as DO-evidence discipline (no fake academic jargon), (3) a trust/journey project delivered inside a team.",
     hint: "Keep it completely honest so a senior interviewer cannot trip you up: state clearly what you authored yourself vs where a senior lead owned the architecture, and frame past growth testing honestly as hypothesis-driven DO-evidence discipline."
   },
   {
     id: "w1d4", week: 1, day: "Thu 11 Dec", title: "SAY vs. DO evidence — pick the right test",
     source: "Archetype: Indulgent Brand Sustainability Claims",
+    primer: "<strong>Core rule:</strong> What people <em>SAY</em> in surveys ('I care about the planet') often disagrees with what they <em>DO</em> at the shelf (buy on indulgence).<ul><li><strong>Explicit MaxDiff (n=500/market):</strong> 'Asking the mind' — forced trade-offs to narrow 15–20 messages to top 3–5.</li><li><strong>Implicit Fast Choice (min n=100/cell):</strong> 'Asking the body' — timed reaction speed reveals hesitation people won't admit.</li><li><strong>Live Field Trial / RCT:</strong> Always test 3–5 behavioural variants against a <strong>BAU Control</strong> to prove real DO lift.</li></ul>",
     prompt: "A consumer drinks brand wants to test 15 sustainability claims. Shoppers say they care about the planet, but buy on indulgence. Which test method do you recommend (Explicit MaxDiff, Implicit Fast Choice, or Live Field Trial), what minimum sample size per cell, and how do you structure the control?",
     hint: "High Say-Do gap -> combine Explicit MaxDiff (n=500/market to narrow claims) with Implicit Fast Choice (timed reaction speed, min n=100/cell) to catch unconfessed hesitation, then test top 3–5 behavioural variants (e.g., Moral Licensing: 'good for me AND the planet') against a BAU Control in a live test."
   },
   {
     id: "w1d5", week: 1, day: "Fri 12 Dec", title: "Map the live Role Spec (or experience-gap answer)",
     source: "Role Spec + Experience Gap Reframe",
+    primer: "<strong>Core rule:</strong> Never argue with a 3–6 year experience requirement, and never apologise for applying.<ul><li><strong>Green / Amber / Red mapping:</strong> Green = direct proof you already shipped; Amber = transferable commercial proof; Red = genuine gap you name up front.</li><li><strong>Disarming posture:</strong> Own the years gap in sentence 1, pivot to live commercial testing + recent delivery, and state that you want to be benchmarked against the real bar.</li></ul>",
     prompt: "If the role spec is live: list the top 5 requirements and tag each Green / Amber / Red with 1 proof point. If not live yet: write a 60-second answer to 'Why apply now when this role asks for 3–6 years of dedicated BeSci experience?'",
     hint: "Disarming directness: 'I'm not pretending I have 5 years with BeSci in my title. I bring live commercial experimentation from growth marketing plus real COM-B and trust-framework delivery here. I want to test myself against the real bar and get clear feedback on the exact gaps to close next.'"
   },
   {
     id: "w2d1", week: 2, day: "Mon 15 Dec", title: "Mini-case #1 (Part 1): Three Lenses diagnosis",
     source: "Archetype: Everyday Banking / Card Adoption",
+    primer: "<strong>Core rule:</strong> Good THINK stages triangulate all <strong>Three Lenses</strong> instead of relying on desk research or interviews alone:<ul><li><strong>Psychological:</strong> COM-B barrier audit + Lateral-Category Analysis (how another sector broke a similar habit).</li><li><strong>Observable:</strong> Behavioural Journey Mapping + physical/digital Environmental Audit.</li><li><strong>Subconscious:</strong> Projective Questioning ('what would your neighbour do?') or Natural Language Analysis on unprompted forums/reviews.</li></ul>",
     prompt: "Brief: Debit card holders withdraw cash on payday instead of tapping their card for daily buys ('cash plus one'). Design a 2-week THINK stage using all Three Lenses (Psychological, Observable, Subconscious) — 1 concrete method per lens.",
     hint: "Psychological: COM-B barrier audit + lateral-category analogy (how another sector broke a cash/manual habit). Observable: Behavioural Journey Mapping + POS Environmental Audit. Subconscious: Projective Questioning ('why would your neighbour prefer cash?') or Natural Language Analysis on local forums."
   },
   {
     id: "w2d2", week: 2, day: "Tue 16 Dec", title: "Mini-case #1 (Part 2): Prioritise & test",
     source: "Archetype: Idea Selection Tool + Field RCT",
+    primer: "<strong>Core rule:</strong> A long list of clever nudges is useless to a client. Consultants filter ruthlessly and tie ideas to one behavioural KPI.<ul><li><strong>Idea Selection Tool (3 filters):</strong> Behaviour Change Impact × Operational Feasibility × Brand Fit.</li><li><strong>RCT basics:</strong> Randomise users/stores into BAU Control vs 3 distinct behavioural strategies, and measure actual behaviour (e.g., card tap count), not click/survey intent.</li></ul>",
     prompt: "Continuing the 'cash plus one' brief: propose 3 concrete behavioural interventions (not generic bias names), explain how you shortlist them using the 3-part Idea Selection Tool, and sketch a 4-week BAU-vs-variants live test.",
     hint: "Filter via Idea Selection Tool: Behaviour Change Impact × Feasibility × Brand Fit. Test 3 distinct strategies (e.g., Salience at checkout, Endowment framing, Social Norm proof) against a BAU Control measuring actual tap frequency (DO evidence)."
   },
   {
     id: "w2d3", week: 2, day: "Wed 17 Dec", title: "3 hardest interview questions (speak out loud)",
     source: "Consultant Bar: Commercial & Method Defence",
+    primer: "<strong>Core rule:</strong> Senior leads test three things in Q&amp;A: intellectual honesty (can you admit a failed test?), rigour (do you think or just prompt AI?), and commercial framing (can you talk to a sceptical CFO?).<ul><li><strong>Persuasion Blind Spot:</strong> Clients spend millions on media/comms without knowing which message actually changes behaviour. BeSci de-risks that spend with DO evidence.</li></ul>",
     prompt: "Dictate or write punchy 60-second answers to: (1) 'Tell me about a test or idea that failed and what you changed.' (2) 'How do you make sure AI doesn't make your BeSci work generic?' (3) 'How do you sell BeSci to a sceptical CFO who thinks it's just psychology fluff?'",
     hint: "CFO answer: skip academic jargon; frame around the Persuasion Blind Spot (brands spend heavily on media without testing which message actually changes behaviour) and point to hard commercial DO lifts (retention, signups, basket add-ons) vs control."
   },
   {
     id: "w2d4", week: 2, day: "Thu 18 Dec", title: "Mini-case #2: Cold 10-min diagnosis (SaaS churn)",
     source: "Archetype: Subscription Retention Without Discounts",
+    primer: "<strong>Core rule:</strong> Discounts destroy margin and train customers to threaten cancellation. Behavioural retention changes the <em>moment of cancellation</em> using psychological levers:<ul><li><strong>Priming:</strong> Ask 'What was your original reason for joining?' before showing the cancel button.</li><li><strong>Endowment / Loss Aversion:</strong> Show what they will lose (saved work, streak, unlocked perks).</li><li><strong>Friction / Pause default:</strong> Offer a 1-click 'Pause for 1 month' as the salient default instead of full cancel.</li></ul>",
     prompt: "Brief: A subscription software brand wants to cut cancellation rates without offering discounts. In 10 minutes: target behaviour, 2 psychological barriers at cancellation, 3 non-discount script variants (named principles), and how to measure DO evidence.",
     hint: "Test 3 distinct behavioural cancellation scripts (e.g., Priming original reason for joining, Authority/loss of progress, Scarcity/endowment) against the BAU control flow, measuring 30-day retained subscriptions rather than survey intent."
   },
   {
     id: "w2d5", week: 2, day: "Fri 19 Dec", title: "Buffer / Box 1 Catch-up (zero guilt)",
     source: "Clarity & 'So-What' Polish",
+    primer: "<strong>Core rule:</strong> Consultant-level writing puts the <strong>strategic 'so what'</strong> in sentence 1, uses short plain-English sentences, and cuts every word that doesn't move the recommendation.",
     prompt: "Pick ONE drill currently in Box 1 (Shaky) and redo it in 5 minutes with half the word count. Focus purely on clear simple sentences and putting the strategic 'so what' in line 1.",
     hint: "If client work is slammed today, skip guilt-free. Protecting your core deliverables is Consultant-level judgement."
   },
   {
     id: "w3d1", week: 3, day: "Mon 22 Dec", title: "Scope & de-risk a 6-week BeSci proposal",
     source: "Commercial Scoping & Assumptions",
+    primer: "<strong>Core rule:</strong> Analysts execute tasks; Consultants protect margin and scope by writing crisp <strong>Key Assumptions</strong> up front.<ul><li><strong>Always lock in writing:</strong> Who owns legal/regulatory sign-off on claims, single target audience vs multi-segment, 3P panel recruitment priced separately, and production/media execution out of scope.</li></ul>",
     prompt: "A client asks for a 6-week persuasion-testing project. List (1) the 3 phases and deliverables, (2) 3 Key Assumptions you must put in writing up front so scope doesn't explode, and (3) what is explicitly out of scope.",
     hint: "Standard de-risking assumptions: client supplies legal/approved claims list and owns regulatory sign-off; single target audience per campaign; sample sizes and full experimental design finalised at kick-off; production/media execution and 3P panel recruitment priced separately."
   },
   {
     id: "w3d2", week: 3, day: "Tue 23 Dec", title: "Workshop facilitation plan (Consultant level)",
     source: "Behaviour Change Workshop Architecture",
+    primer: "<strong>Core rule:</strong> Marketing-only workshops produce pretty ideas that die in store. Always pull <strong>frontline &amp; ops staff</strong> (POS, CX, store staff) into the room.<ul><li><strong>3-block flow:</strong> (1) Align on COM-B barriers → (2) Lateral-category spark stimuli → (3) Generative ideation + mini pitches shortlisted to 8–10 workable prototypes.</li></ul>",
     prompt: "You're running a 1-day Behaviour Change Workshop for a retail client. Who must be in the room (beyond marketing), what 3 agenda blocks do you run, and what single concrete output leaves the room?",
     hint: "Invite cross-functional + frontline staff (POS, CX, store staff who see real friction). Blocks: (1) COM-B barriers alignment, (2) Lateral-category spark session, (3) Generative ideation + mini pitches -> output: 8–10 shortlisted workable prototypes."
   },
   {
     id: "w3d3", week: 3, day: "Wed 24 Dec", title: "Live task prep / 3-slide headline spine",
     source: "Real Task (or Mock Brief)",
+    primer: "<strong>Core rule:</strong> The 'Horizontal Story Test' — if a busy partner reads ONLY your 3 slide headlines in order, they should understand the entire argument without reading a single bullet.",
     prompt: "Draft the 3-slide headline spine for your real application task (or a mock brief): Slide 1 = Reframed behavioural brief + 'so what'; Slide 2 = COM-B diagnosis + 3 concrete hypotheses; Slide 3 = Testing plan for DO evidence.",
     hint: "Read only the 3 headlines in sequence. If a senior lead cannot grasp your full recommendation from the 3 headlines alone, rewrite them."
   },
   {
     id: "w3d4", week: 3, day: "Thu 25 Dec", title: "Holiday buffer (skip freely)",
     source: "Rest & Recovery",
+    primer: "<strong>Core rule:</strong> Fatigue kills recall and judgement. Take the day off guilt-free.",
     prompt: "Holiday buffer. Only touch this if you feel like a 3-minute mental recap of Think -> Create -> Realise.",
     hint: "Rest is part of performance. Skip today."
   },
   {
     id: "w3d5", week: 3, day: "Fri 26 Dec", title: "Pre-interview sharpness check (5 min)",
     source: "Questions for the Hiring Lead",
+    primer: "<strong>Core rule:</strong> Your end-of-interview questions signal what level you think at. Ask about <em>commercial bottlenecks, client resistance to testing, and how the team proves ROI</em> — never generic 'what's the culture like?' questions.",
     prompt: "Write down 3 sharp questions for the hiring lead at the end of the interview — questions that show commercial curiosity about how the BeSci team wins sceptical clients and proves ROI.",
     hint: "Strong angle: 'Many clients get excited by behavioural science talks, then hesitate to fund proper testing — what's the biggest lever you've found for converting curiosity into a funded Think-Create-Realise programme?'"
   }
@@ -501,8 +679,9 @@ function renderCurrentDrill() {
   const p = state.progress[d.id] || {};
   document.getElementById("drillMeta").textContent = `Week ${d.week} · ${d.day}`;
   document.getElementById("drillTitle").textContent = d.title;
-  document.getElementById("drillPrompt").textContent = d.prompt;
   document.getElementById("drillSource").textContent = d.source;
+  document.getElementById("primerBody").innerHTML = d.primer;
+  document.getElementById("drillPrompt").textContent = d.prompt;
 
   const bl = boxLabel(p.box);
   const tag = document.getElementById("drillBoxTag");
@@ -515,6 +694,13 @@ function renderCurrentDrill() {
   const hintBox = document.getElementById("hintBox");
   hintBox.textContent = d.hint;
   hintBox.classList.remove("show");
+}
+
+function togglePrimer() {
+  const body = document.getElementById("primerBody");
+  const arrow = document.getElementById("primerArrow");
+  const isOpen = body.classList.toggle("open");
+  arrow.textContent = isOpen ? "▼" : "▶";
 }
 
 function renderSchedule() {
